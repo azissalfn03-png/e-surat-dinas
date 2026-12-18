@@ -1,0 +1,451 @@
+import {
+  AgencySettings,
+  AuditEntry,
+  KlasifikasiArsip,
+  RoleDefinition,
+  SuratRecord,
+  UserAccount,
+} from '../types/surat';
+
+export const DEFAULT_AGENCY_SETTINGS: AgencySettings = {
+  indukInstansi: 'PEMERINTAH KOTA BANDUNG',
+  namaInstansi: 'DINAS KOMUNIKASI DAN INFORMATIKA',
+  kodeInstansi: 'DISKOMINFO',
+  alamat: 'Jl. Wastukencana No. 2, Babakan Ciamis, Kec. Sumur Bandung, Kota Bandung 40117',
+  telepon: '(022) 4231921',
+  email: 'persuratan@diskominfo.bandung.go.id',
+  website: 'https://diskominfo.bandung.go.id',
+  kota: 'Bandung',
+};
+
+export const KLASIFIKASI_ARSIP_LIST: KlasifikasiArsip[] = [
+  { kode: '000', label: 'Umum & Tata Usaha', deskripsi: 'Urusan ketatausahaan, rumah tangga, dan perlengkapan' },
+  { kode: '005', label: 'Undangan Resmi', deskripsi: 'Undangan rapat koordinasi, upacara, dan acara kedinasan' },
+  { kode: '090', label: 'Perjalanan Dinas', deskripsi: 'Surat perintah tugas dan perjalanan dinas dalam/luar daerah' },
+  { kode: '100', label: 'Pemerintahan', deskripsi: 'Otonomi daerah, hubungan antar instansi, dan peraturan' },
+  { kode: '400', label: 'Kesejahteraan & Layanan Publik', deskripsi: 'Program layanan masyarakat, sosialisasi, dan edukasi' },
+  { kode: '555', label: 'Komunikasi & Informatika', deskripsi: 'Infrastruktur TI, SPBE, keamanan siber, dan data statistik' },
+  { kode: '800', label: 'Kepegawaian', deskripsi: 'Pengangkatan, mutasi, cuti, pembinaan ASN, dan diklat' },
+  { kode: '900', label: 'Keuangan & Anggaran', deskripsi: 'DPA, SPJ, verifikasi anggaran, dan laporan keuangan' },
+];
+
+export const BIDANG_DISPOSISI_LIST: string[] = [
+  'Sekretariat & Tata Usaha',
+  'Bidang Aplikasi Informatika (Aptika)',
+  'Bidang Infrastruktur Teknologi Informasi',
+  'Bidang Statistik & Persandian',
+  'Bidang Diseminasi Informasi Publik',
+  'Subbagian Keuangan & Aset',
+];
+
+export interface TemplatSuratKeluar {
+  id: string;
+  label: string;
+  kodeKlasifikasi: string;
+  sifat: 'Biasa' | 'Penting' | 'Segera' | 'Rahasia';
+  lampiran: string;
+  perihal: string;
+  isiSurat: string;
+}
+
+export const TEMPLAT_SURAT_KELUAR: TemplatSuratKeluar[] = [
+  {
+    id: 'undangan',
+    label: 'Surat Undangan',
+    kodeKlasifikasi: '005',
+    sifat: 'Penting',
+    lampiran: '1 Berkas Jadwal Acara',
+    perihal: 'Undangan Rapat Koordinasi ...',
+    isiSurat:
+      'Dengan hormat,\n\nMengharap kehadiran Bapak/Ibu/Saudara pada Rapat Koordinasi yang akan diselenggarakan pada:\n\nHari / Tanggal : ...\nWaktu          : 09.00 WIB s.d. selesai\nTempat         : Ruang Rapat Utama\nAgenda         : ...\n\nMengingat pentingnya agenda dimaksud, kehadiran tepat waktu sangat diharapkan. Atas perhatian dan kerja samanya, diucapkan terima kasih.',
+  },
+  {
+    id: 'surat_tugas',
+    label: 'Surat Tugas',
+    kodeKlasifikasi: '090',
+    sifat: 'Penting',
+    lampiran: '-',
+    perihal: 'Surat Perintah Tugas Pelaksanaan ...',
+    isiSurat:
+      'Dasar: Dokumen Pelaksanaan Anggaran dan jadwal kegiatan dinas.\n\nMEMERINTAHKAN kepada:\n1. Nama / NIP : ...\n   Pangkat/Gol: ...\n   Jabatan    : ...\n\nUntuk melaksanakan tugas ... bertempat di ... pada tanggal ... s.d. ...\n\nSetelah selesai melaksanakan tugas, agar segera melaporkan hasilnya secara tertulis kepada Kepala Dinas. Demikian surat perintah tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.',
+  },
+  {
+    id: 'surat_edaran',
+    label: 'Surat Edaran',
+    kodeKlasifikasi: '555',
+    sifat: 'Penting',
+    lampiran: '1 Lampiran Pedoman',
+    perihal: 'Edaran tentang Pelaksanaan ...',
+    isiSurat:
+      'Dalam rangka meningkatkan tertib administrasi serta keselarasan implementasi tata kelola layanan dinas, bersama ini disampaikan ketentuan sebagai berikut:\n\n1. Seluruh unit kerja agar ...\n2. Pelaporan hasil pelaksanaan disampaikan paling lambat tanggal ...\n3. Koordinasi teknis lebih lanjut dapat menghubungi Sekretariat.\n\nDemikian Surat Edaran ini disampaikan untuk dipedomani dan dilaksanakan sebagaimana mestinya.',
+  },
+  {
+    id: 'nota_dinas',
+    label: 'Nota Dinas',
+    kodeKlasifikasi: '000',
+    sifat: 'Biasa',
+    lampiran: '-',
+    perihal: 'Nota Dinas Usulan ...',
+    isiSurat:
+      'Dengan hormat,\n\nBersama ini kami sampaikan telaahan dan usulan tindak lanjut terkait ... sebagai bahan pertimbangan pimpinan:\n\n1. Latar Belakang: ...\n2. Usulan Langkah: ...\n3. Kebutuhan Dukungan: ...\n\nMohon arahan dan persetujuan Bapak/Ibu lebih lanjut. Atas perhatiannya diucapkan terima kasih.',
+  },
+];
+
+export const DEFAULT_ROLES: RoleDefinition[] = [
+  {
+    id: 'kepala_dinas',
+    label: 'Kepala Dinas',
+    eselon: 'Eselon II.b',
+    description:
+      'Otoritas tertinggi instansi. Memiliki akses penuh ke seluruh arsip termasuk surat rahasia, wewenang disposisi pimpinan, tanda tangan digital resmi, dan manajemen hak akses.',
+    permissions: {
+      canCreate: true,
+      canEditAll: true,
+      canDelete: true,
+      canSignDigital: true,
+      canDisposition: true,
+      canViewSecret: true,
+      canExport: true,
+      canManageRoles: true,
+      canOverrideNumber: true,
+    },
+  },
+  {
+    id: 'sekretaris',
+    label: 'Sekretaris Dinas',
+    eselon: 'Eselon III.a',
+    description:
+      'Koordinator tata naskah dinas. Dapat memverifikasi draf surat keluar, menandatangani surat teknis tertentu, memberi disposisi administratif, mengakses arsip rahasia, dan mengekspor laporan.',
+    permissions: {
+      canCreate: true,
+      canEditAll: true,
+      canDelete: false,
+      canSignDigital: true,
+      canDisposition: true,
+      canViewSecret: true,
+      canExport: true,
+      canManageRoles: false,
+      canOverrideNumber: true,
+    },
+  },
+  {
+    id: 'kasubbag_umum',
+    label: 'Kasubbag Umum & Arsip',
+    eselon: 'Eselon IV.a',
+    description:
+      'Pengelola arsip dan penomoran dinas. Dapat mencatat, menyunting naskah non-final, mengarsipkan surat, dan mengekspor laporan bulanan non-rahasia.',
+    permissions: {
+      canCreate: true,
+      canEditAll: true,
+      canDelete: false,
+      canSignDigital: false,
+      canDisposition: false,
+      canViewSecret: false,
+      canExport: true,
+      canManageRoles: false,
+      canOverrideNumber: false,
+    },
+  },
+  {
+    id: 'staf_tu',
+    label: 'Staf Tata Usaha / Operator',
+    eselon: 'Pelaksana',
+    description:
+      'Petugas registrasi harian surat masuk dan penyusun draf surat keluar. Tidak dapat mengakses arsip rahasia, tidak dapat menandatangani atau menghapus arsip final.',
+    permissions: {
+      canCreate: true,
+      canEditAll: false,
+      canDelete: false,
+      canSignDigital: false,
+      canDisposition: false,
+      canViewSecret: false,
+      canExport: false,
+      canManageRoles: false,
+      canOverrideNumber: false,
+    },
+  },
+];
+
+export const DEMO_USERS: UserAccount[] = [
+  {
+    id: 'usr-01',
+    name: 'Drs. Hendra Wijaya, M.Si.',
+    nip: '19710412 199603 1 004',
+    jabatanId: 'kepala_dinas',
+    jabatanLabel: 'Kepala Dinas',
+    unit: 'Pimpinan Instansi',
+    pangkat: 'Pembina Utama Muda (IV/c)',
+    pin: '1234',
+  },
+  {
+    id: 'usr-02',
+    name: 'Ratna Kusumawardhani, S.Kom., M.T.',
+    nip: '19790823 200501 2 008',
+    jabatanId: 'sekretaris',
+    jabatanLabel: 'Sekretaris Dinas',
+    unit: 'Sekretariat',
+    pangkat: 'Pembina Tingkat I (IV/b)',
+    pin: '1234',
+  },
+  {
+    id: 'usr-03',
+    name: 'Budi Santoso, S.Sos.',
+    nip: '19840215 201001 1 012',
+    jabatanId: 'kasubbag_umum',
+    jabatanLabel: 'Kasubbag Umum & Arsip',
+    unit: 'Subbagian Umum & Kepegawaian',
+    pangkat: 'Penata Tingkat I (III/d)',
+    pin: '1234',
+  },
+  {
+    id: 'usr-04',
+    name: 'Nadia Putri Pratama, A.Md.',
+    nip: '19950618 202012 2 009',
+    jabatanId: 'staf_tu',
+    jabatanLabel: 'Staf Tata Usaha / Operator',
+    unit: 'Loket Persuratan & Arsip',
+    pangkat: 'Pengatur Tingkat I (II/d)',
+    pin: '1234',
+  },
+];
+
+export const INITIAL_SURAT_RECORDS: SuratRecord[] = [
+  {
+    id: 'srt-101',
+    jenis: 'masuk',
+    nomorAgenda: '001/SM/XII/2026',
+    nomorSurat: '005/4812/SETDA-PEM/2026',
+    kodeKlasifikasi: '005',
+    namaKlasifikasi: 'Undangan Resmi',
+    tanggalSurat: '2026-12-02',
+    tanggalCatat: '2026-12-03',
+    pengirim: 'Sekretariat Daerah Kota Bandung',
+    penerima: 'Kepala Dinas Komunikasi dan Informatika',
+    perihal: 'Undangan Rapat Koordinasi Evaluasi Indeks SPBE Tahun 2026',
+    ringkasan:
+      'Undangan rapat evaluasi capaian Sistem Pemerintahan Berbasis Elektronik (SPBE) bersama seluruh Kepala OPD pada 18 Desember 2026 di Ruang Tengah Balai Kota.',
+    isiSurat:
+      'Mengharap kehadiran Saudara pada Rapat Koordinasi Evaluasi Indeks SPBE Tahun 2026 serta pemaparan peta jalan integrasi layanan digital daerah.',
+    sifat: 'Penting',
+    status: 'Didisposisi',
+    lampiran: '1 Berkas Jadwal Rakor',
+    createdById: 'usr-04',
+    createdByName: 'Nadia Putri Pratama, A.Md.',
+    createdAt: '2026-12-03T08:45:00.000Z',
+    updatedAt: '2026-12-03T10:15:00.000Z',
+    disposisi: {
+      tujuanBidang: 'Bidang Aplikasi Informatika (Aptika)',
+      instruksi: 'Siapkan bahan paparan capaian SPBE Q4 dan dampingi saya menghadiri rapat.',
+      batasWaktu: '2026-12-16',
+      dicatatOleh: 'Drs. Hendra Wijaya, M.Si.',
+      tanggalDisposisi: '2026-12-03',
+      statusTindakLanjut: 'Sedang Diproses',
+    },
+  },
+  {
+    id: 'srt-102',
+    jenis: 'masuk',
+    nomorAgenda: '002/SM/XII/2026',
+    nomorSurat: '800/1190/BKPSDM/XII/2026',
+    kodeKlasifikasi: '800',
+    namaKlasifikasi: 'Kepegawaian',
+    tanggalSurat: '2026-12-05',
+    tanggalCatat: '2026-12-06',
+    pengirim: 'Badan Kepegawaian dan Pengembangan SDM',
+    penerima: 'Kepala Dinas Komunikasi dan Informatika',
+    perihal: 'Pemutakhiran Data Sasaran Kinerja Pegawai (SKP) Tahunan ASN',
+    ringkasan:
+      'Instruksi pengumpulan rekapitulasi penilaian SKP tahunan seluruh pejabat fungsional dan pelaksana paling lambat 22 Desember 2026.',
+    isiSurat:
+      'Sehubungan dengan penutupan periode penilaian kinerja ASN Tahun 2026, dimohon agar seluruh unit kerja segera mengunggah dokumen evaluasi SKP melalui portal kepegawaian.',
+    sifat: 'Segera',
+    status: 'Diterima',
+    lampiran: '2 Lembar Panduan Teknis',
+    createdById: 'usr-03',
+    createdByName: 'Budi Santoso, S.Sos.',
+    createdAt: '2026-12-06T09:10:00.000Z',
+    updatedAt: '2026-12-06T09:10:00.000Z',
+  },
+  {
+    id: 'srt-103',
+    jenis: 'masuk',
+    nomorAgenda: '003/SM/XII/2026',
+    nomorSurat: 'RHS/042/BSSN-CSIRT/XII/2026',
+    kodeKlasifikasi: '555',
+    namaKlasifikasi: 'Komunikasi & Informatika',
+    tanggalSurat: '2026-12-09',
+    tanggalCatat: '2026-12-09',
+    pengirim: 'Badan Siber dan Sandi Negara (BSSN)',
+    penerima: 'Kepala Dinas Komunikasi dan Informatika',
+    perihal: 'Peringatan Keamanan Siber & Audit Kerentanan Server Daerah',
+    ringkasan:
+      'Laporan hasil pemindaian kerentanan kritis pada subdomain layanan publik serta rekomendasi patching darurat dalam 72 jam.',
+    isiSurat:
+      'Dokumen klasifikasi terbatas berisi daftar IP publik dan temuan kerentanan konfigurasi TLS serta langkah mitigasi segera oleh tim CSIRT daerah.',
+    sifat: 'Rahasia',
+    status: 'Didisposisi',
+    lampiran: '1 Lampiran Terenkripsi',
+    createdById: 'usr-02',
+    createdByName: 'Ratna Kusumawardhani, S.Kom., M.T.',
+    createdAt: '2026-12-09T11:20:00.000Z',
+    updatedAt: '2026-12-09T13:05:00.000Z',
+    disposisi: {
+      tujuanBidang: 'Bidang Statistik & Persandian',
+      instruksi: 'Lakukan patching segera dan laporkan hasil verifikasi keamanan secara tertutup.',
+      batasWaktu: '2026-12-12',
+      dicatatOleh: 'Drs. Hendra Wijaya, M.Si.',
+      tanggalDisposisi: '2026-12-09',
+      statusTindakLanjut: 'Selesai',
+    },
+  },
+  {
+    id: 'srt-104',
+    jenis: 'masuk',
+    nomorAgenda: '004/SM/XII/2026',
+    nomorSurat: '900/745/BPKAD/XII/2026',
+    kodeKlasifikasi: '900',
+    namaKlasifikasi: 'Keuangan & Anggaran',
+    tanggalSurat: '2026-12-11',
+    tanggalCatat: '2026-12-12',
+    pengirim: 'Badan Pengelolaan Keuangan dan Aset Daerah',
+    penerima: 'Sekretaris Dinas Komunikasi dan Informatika',
+    perihal: 'Batas Akhir Pengajuan Surat Perintah Membayar (SPM) Akhir Tahun',
+    ringkasan:
+      'Pemberitahuan batas akhir pengajuan SPM belanja barang/jasa dan modal Tahun Anggaran 2026 paling lambat tanggal 20 Desember 2026.',
+    isiSurat:
+      'Dalam rangka tertib administrasi penutupan kas daerah Tahun Anggaran 2026, seluruh OPD wajib menyelesaikan pengajuan SPM sebelum batas waktu yang ditetapkan.',
+    sifat: 'Penting',
+    status: 'Diterima',
+    lampiran: '-',
+    createdById: 'usr-04',
+    createdByName: 'Nadia Putri Pratama, A.Md.',
+    createdAt: '2026-12-12T10:00:00.000Z',
+    updatedAt: '2026-12-12T10:00:00.000Z',
+  },
+  {
+    id: 'srt-201',
+    jenis: 'keluar',
+    nomorAgenda: '001/SK/XII/2026',
+    nomorSurat: '555/001/DISKOMINFO/XII/2026',
+    kodeKlasifikasi: '555',
+    namaKlasifikasi: 'Komunikasi & Informatika',
+    tanggalSurat: '2026-12-04',
+    tanggalCatat: '2026-12-04',
+    pengirim: 'Kepala Dinas Komunikasi dan Informatika',
+    penerima: 'Seluruh Kepala Perangkat Daerah Kota Bandung',
+    perihal: 'Pemberitahuan Integrasi Single Sign-On (SSO) Aplikasi Layanan Publik',
+    ringkasan:
+      'Edaran resmi integrasi autentikasi SSO daerah bagi seluruh aplikasi layanan masyarakat di lingkungan Pemerintah Kota Bandung.',
+    isiSurat:
+      'Dengan hormat, dalam rangka menyelaraskan arsitektur Sistem Pemerintahan Berbasis Elektronik (SPBE) Tahun 2026, bersama ini kami sampaikan bahwa seluruh aplikasi layanan publik wajib terintegrasi dengan layanan Single Sign-On (SSO) Daerah paling lambat Triwulan I Tahun 2027. Tim teknis Bidang Aptika siap memberikan pendampingan integrasi API sesuai jadwal terlampir.',
+    sifat: 'Penting',
+    status: 'Menunggu TTD',
+    lampiran: '1 Lampiran Jadwal Pendampingan',
+    createdById: 'usr-03',
+    createdByName: 'Budi Santoso, S.Sos.',
+    createdAt: '2026-12-04T09:30:00.000Z',
+    updatedAt: '2026-12-04T09:30:00.000Z',
+  },
+  {
+    id: 'srt-202',
+    jenis: 'keluar',
+    nomorAgenda: '002/SK/XII/2026',
+    nomorSurat: '090/002/DISKOMINFO/XII/2026',
+    kodeKlasifikasi: '090',
+    namaKlasifikasi: 'Perjalanan Dinas',
+    tanggalSurat: '2026-12-08',
+    tanggalCatat: '2026-12-08',
+    pengirim: 'Kepala Dinas Komunikasi dan Informatika',
+    penerima: 'Kementerian Komunikasi dan Digital RI (Jakarta)',
+    perihal: 'Surat Tugas Konsultasi Teknis Infrastruktur Pusat Data Nasional',
+    ringkasan:
+      'Penugasan Kepala Bidang Infrastruktur TI dan 2 staf teknis mengikuti sinkronisasi interkoneksi Pusat Data Nasional di Jakarta.',
+    isiSurat:
+      'Berdasarkan surat undangan Direktorat Layanan Aplikasi Informatika Pemerintahan, menugaskan 3 (tiga) pejabat/staf teknis untuk melaksanakan koordinasi dan sinkronisasi migrasi node layanan ke Pusat Data Nasional pada tanggal 15 s.d. 17 Desember 2026.',
+    sifat: 'Biasa',
+    status: 'Menunggu TTD',
+    lampiran: 'Daftar Nama Pegawai Tugas',
+    createdById: 'usr-04',
+    createdByName: 'Nadia Putri Pratama, A.Md.',
+    createdAt: '2026-12-08T14:15:00.000Z',
+    updatedAt: '2026-12-08T14:15:00.000Z',
+  },
+  {
+    id: 'srt-203',
+    jenis: 'keluar',
+    nomorAgenda: '003/SK/XII/2026',
+    nomorSurat: '800/003/DISKOMINFO/XII/2026',
+    kodeKlasifikasi: '800',
+    namaKlasifikasi: 'Kepegawaian',
+    tanggalSurat: '2026-12-10',
+    tanggalCatat: '2026-12-10',
+    pengirim: 'Kepala Dinas Komunikasi dan Informatika',
+    penerima: 'Kepala BKPSDM Kota Bandung',
+    perihal: 'Usulan Kenaikan Pangkat Reguler Periode April 2027',
+    ringkasan:
+      'Penyampaian berkas usulan kenaikan pangkat 6 orang ASN di lingkungan Dinas Komunikasi dan Informatika.',
+    isiSurat:
+      'Bersama ini kami sampaikan daftar nominatif dan kelengkapan berkas usulan kenaikan pangkat reguler serta pilihan bagi 6 (enam) orang Aparatur Sipil Negara di lingkungan Dinas Komunikasi dan Informatika untuk periode April 2027.',
+    sifat: 'Penting',
+    status: 'Ditandatangani',
+    lampiran: '6 Berkas Nominatif ASN',
+    createdById: 'usr-03',
+    createdByName: 'Budi Santoso, S.Sos.',
+    createdAt: '2026-12-10T08:00:00.000Z',
+    updatedAt: '2026-12-10T15:20:00.000Z',
+  },
+  {
+    id: 'srt-204',
+    jenis: 'masuk',
+    nomorAgenda: '018/SM/XI/2026',
+    nomorSurat: '100/2941/BAPPELITBANG/XI/2026',
+    kodeKlasifikasi: '100',
+    namaKlasifikasi: 'Pemerintahan',
+    tanggalSurat: '2026-11-21',
+    tanggalCatat: '2026-11-22',
+    pengirim: 'Bappelitbang Kota Bandung',
+    penerima: 'Kepala Dinas Komunikasi dan Informatika',
+    perihal: 'Penyusunan Rencana Kerja Perangkat Daerah (Renja) Tahun 2027',
+    ringkasan:
+      'Pedoman penyusunan rancangan awal Renja OPD Tahun 2027 berbasis indikator kinerja utama.',
+    isiSurat:
+      'Meminta seluruh Perangkat Daerah menyusun matriks program prioritas Tahun Anggaran 2027 dan menginput ke sistem perencanaan daerah.',
+    sifat: 'Biasa',
+    status: 'Diarsipkan',
+    lampiran: '1 Lampiran Matriks Renja',
+    createdById: 'usr-04',
+    createdByName: 'Nadia Putri Pratama, A.Md.',
+    createdAt: '2026-11-22T09:00:00.000Z',
+    updatedAt: '2026-11-28T16:00:00.000Z',
+  },
+];
+
+export const INITIAL_AUDIT_LOGS: AuditEntry[] = [
+  {
+    id: 'aud-1',
+    timestamp: '2026-12-12T10:00:00.000Z',
+    actorName: 'Nadia Putri Pratama, A.Md.',
+    actorJabatan: 'Staf Tata Usaha / Operator',
+    action: 'CREATE_SURAT',
+    targetNomor: '900/745/BPKAD/XII/2026',
+    detail: 'Mencatat surat masuk baru dengan nomor agenda 004/SM/XII/2026.',
+  },
+  {
+    id: 'aud-2',
+    timestamp: '2026-12-10T15:20:00.000Z',
+    actorName: 'Drs. Hendra Wijaya, M.Si.',
+    actorJabatan: 'Kepala Dinas',
+    action: 'SIGN_DIGITAL',
+    targetNomor: '800/003/DISKOMINFO/XII/2026',
+    detail: 'Menandatangani surat keluar secara elektronik dengan hash SHA-256 terverifikasi.',
+  },
+  {
+    id: 'aud-3',
+    timestamp: '2026-12-09T13:05:00.000Z',
+    actorName: 'Drs. Hendra Wijaya, M.Si.',
+    actorJabatan: 'Kepala Dinas',
+    action: 'DISPOSISI',
+    targetNomor: 'RHS/042/BSSN-CSIRT/XII/2026',
+    detail: 'Mendisposisikan arsip Rahasia kepada Bidang Statistik & Persandian.',
+  },
+];

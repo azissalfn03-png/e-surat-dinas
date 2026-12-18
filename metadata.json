@@ -1,0 +1,6 @@
+{
+  "name": "E-Surat Dinas",
+  "description": "Sistem pencatatan surat masuk dan keluar dinas dengan penomoran otomatis, pencarian cepat, laporan bulanan PDF & Excel, hak akses jabatan, dan tanda tangan digital.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
